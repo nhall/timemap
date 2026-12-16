@@ -1,6 +1,6 @@
 ---
 name: timemap
-description: Build a Time Map of how a calendar day was spent across Claude Code sessions — hours per ticket and client rounded to 0.025 (parallel sessions split evenly, unattended agent time left out) and gaps with no counted time — for time tracking. Use when the user runs /timemap or asks how their day/yesterday was spent across sessions.
+description: Build a Time Map of how a calendar day was spent across Claude Code sessions — actual time per ticket and client, billed rounded up to 0.25 h (parallel sessions each keep their full time) and gaps with no activity — for time tracking. Use when the user runs /timemap or asks how their day/yesterday was spent across sessions.
 argument-hint: "[yesterday|today|YYYY-MM-DD]"
 ---
 
@@ -14,7 +14,7 @@ Argument: `yesterday` (default), `today`, or a date. Convert anything else ("las
 python3 <skill base directory>/timemap.py <day>
 ```
 
-Prints JSON: each session's `id`, `project` (repo folder), `name` (session title), active `blocks`, counted `hours`, `unattended` hours (agent work more than 15 min after the user's last input, not billed), and the user's `prompts`.
+Prints JSON: each session's `id`, `project` (repo folder), `name` (session title), active `blocks`, `hours`, and the user's `prompts`.
 
 ## 2. Group by ticket
 
@@ -42,6 +42,6 @@ python3 <skill base directory>/timemap.py <day> --groups <groups.json>
 
 If it exits with an error about a session ID, fix the groups file and rerun.
 
-Show the output verbatim in a code block. Do not recompute, round, or edit any number. The script handles the 0.025 rounding and the h:mm column, splits parallel time evenly, leaves out agent time more than 15 min after the user's last input (listed under "Not counted"), and filters: lines under 5 min are dropped, gaps under 30 min hidden. "By client" appears only when a client has two or more lines.
+Show the output verbatim in a code block. Do not recompute, round, or edit any number. The script shows each line's actual h:mm, bills it rounded up to the next 0.25 h, counts a session's whole run including agent work after the user's last input, gives each line its full running time even when sessions ran in parallel (sessions on the same line count shared minutes once), and filters: lines under 5 min are dropped, gaps under 30 min hidden. "By client" appears only when a client has two or more lines.
 
 After the block, add at most one line for anything ambiguous, such as a session you couldn't place or a grouping call the user may want to change. Don't label gaps; the user fills those in.
