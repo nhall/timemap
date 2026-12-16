@@ -41,7 +41,7 @@ Requires Python 3 (the one that ships with macOS works).
 3. The script renders the map:
    - A session counts for as long as it runs, including agent work after your last input.
    - Each line shows its actual time (h:mm) and its billed hours: the actual time rounded up to the next 0.25 h, so 1:26 bills 1.50. Client subtotals and the total add up the billed lines.
-   - Time when sessions run in parallel is split evenly between them.
+   - Sessions running in parallel each keep their full time, so the total can be more than the clock hours you worked. Sessions grouped on the same line count shared minutes once.
    - Lines under 5 minutes and gaps under 30 minutes are left out. "By client" appears only when a client has two or more lines.
 
 Claude only does the grouping. Every number comes from the script, so the totals don't drift between runs.

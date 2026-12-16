@@ -7,6 +7,7 @@
 groups.json: {"ABC-25": {"desc": "Responsive nav fixes", "client": "ABC", "sessions": ["<id>", ...]}, ...}
 "client" is optional and defaults to the key's first word before "-" or a space.
 Sessions not listed in any group get a line of their own under their session name, client "Other".
+Each line counts its own running time, even while other sessions ran in parallel.
 Each line shows its actual time (h:mm) and its billed hours: the actual time rounded up to the next 0.25 h.
 Optional: --idle MIN (default 15) sets how long a quiet stretch ends a block.
 """
@@ -92,23 +93,17 @@ def load_sessions():
         out.append(s)
     return sorted(out, key=lambda s: s["blocks"][0][0])
 
-def sweep(units):
-    """Split each moment evenly across the units live in it; collect gaps."""
-    for u in units: u["hours"] = 0.0
-    points = sorted({p for u in units for b in u["blocks"] for p in b})
-    gaps = []
-    for a, b in zip(points, points[1:]):
-        live = [u for u in units if any(x <= a and b <= y for x, y in u["blocks"])]
-        if not live:
-            gaps.append((a, b)); continue
-        for u in live: u["hours"] += hrs(a, b) / len(live)
-    return gaps
+def tally(units):
+    """Give each unit its own running time, parallel or not; collect gaps when nothing ran."""
+    for u in units: u["hours"] = sum(hrs(a, b) for a, b in merge(u["blocks"]))
+    busy = merge(b for u in units for b in u["blocks"])
+    return [(a[1], b[0]) for a, b in zip(busy, busy[1:])]
 
 sessions = load_sessions()
 for s in sessions: s["key"] = s["id"]
 
 if not GROUPS:
-    sweep(sessions)
+    tally(sessions)
     print(json.dumps({"date": str(day), "sessions": [{
         "id": s["id"], "project": s["project"], "name": s["name"],
         "blocks": [f"{a:%H:%M}-{b:%H:%M}" for a, b in s["blocks"]],
@@ -133,7 +128,7 @@ for s in sessions:
     if s["id"] not in claimed:
         units.append(unit(s["name"][:10], s["name"], "Other", [s]))
 
-gaps = sweep(units)
+gaps = tally(units)
 shown = [u for u in units if u["hours"] >= MIN_LINE_H]
 clients = {}
 for u in shown:
