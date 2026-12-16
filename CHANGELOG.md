@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 - 2026-12-16
+
+### Changed
+
+- A session counts for its whole run again, including agent work after your last input. The "Not counted" section and `--attended` are gone. This raises the hours on days with long agent runs.
+- Each line shows its actual time (h:mm) and its billed hours, rounded up to the next 0.25 h: 1:26 bills 1.50, 0:42 bills 0.75. Client subtotals and the total add up the billed lines. The 0.025 h figures are gone from the map; the session JSON still uses them.
+
 ## 1.1.0 - 2026-11-25
 
 ### Changed
